@@ -1,0 +1,46 @@
+Proposed Changes
+We will divide the development into 3 distinct phases.
+
+Phase 1: Network & Security Setup (ESP32 Credentials)
+To prevent pushing sensitive WiFi and Firebase credentials to public repositories, we will create a dedicated header file and update git configurations.
+
+[NEW] 
+secrets.h
+Contains WiFi credentials: WIFI_SSID and WIFI_PASSWORD.
+Contains Firebase credentials: FIREBASE_HOST (Database URL) and FIREBASE_AUTH (Database Secret/API Key).
+[NEW] 
+.gitignore
+Excludes secrets.h from being tracked by Git to prevent security leaks.
+Phase 2: Embedded Logic & Cloud Integration
+We will modify the Arduino code to support WiFi connectivity, credential security, and cloud uploads.
+
+[MODIFY] 
+FloodAlertSystem.ino
+Additions:
+Include #include <WiFi.h> and #include <HTTPClient.h> (using standard HTTPS/REST to push data to Firebase, avoiding complex library dependencies).
+Include #include "secrets.h".
+Connect to WiFi in setup().
+Smart logic: rate-limit updates to Firebase (e.g., only send data every 10 seconds or immediately if the flood level changes, preventing network congestion).
+Add HTTPS PUT request to push the current flood state to Firebase Realtime Database.
+Removals:
+Remove simple standalone delay(1000) and replace it with a non-blocking millis-based timer or optimized update frequency.
+Phase 3: Application Layer (React Native Mobile App)
+We will initialize a React Native app using Expo, build a user interface, and configure Firebase sync.
+
+[NEW] mobile-app Directory
+A complete React Native Expo mobile application setup under c:/Users/Mark/Desktop/FloodAlertSystem/mobile-app.
+Key components:
+App.js: Root file configuring Expo and Firebase Realtime Database connection.
+Interactive UI: Displays the current water level with color-coded warnings (Normal: Green, Level 1: Yellow, Level 2: Orange, Level 3: Red).
+Visual animations or icons matching the alert status.
+Real-time updates via Firebase SDK hooks.
+Verification Plan
+Automated Tests
+Verification of ESP32 connection via Serial Monitor outputs (compilation, connection success, and HTTPS upload responses).
+Expo development server testing (npx expo start) to verify state updates on an emulator or physical device.
+Manual Verification
+Hardware Verification: Trigger the pins on the ESP32 (simulating water level changes) and observe:
+Serial Monitor outputs the state transition.
+Database console displays immediate data change.
+React Native app reflects the new level and updates colors instantly.
+Cloud/App Verification: Verify that turning WiFi off/on on the ESP32 handles reconnection gracefully.

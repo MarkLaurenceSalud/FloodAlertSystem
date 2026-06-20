@@ -1,0 +1,5 @@
+# Security: ignore files containing API keys and passwords
+secrets.h
+
+# Arduino build folders (optional)
+build/
